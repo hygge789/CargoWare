@@ -164,6 +164,16 @@
   box-sizing: border-box;
 }
 
+/* Keep the floating Page header&#x27;s clearance inside the scrolling document. */
+html[data-visualize-page-header] {
+  padding-block-start: var(--page-header-clearance);
+  scroll-padding-block-start: var(--page-header-clearance);
+}
+
+html[data-visualize-page-inline-inset] &gt; body {
+  padding-inline: var(--page-content-inline-inset);
+}
+
 html &gt; body {
   /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
   --color-background-primary: var(
@@ -401,6 +411,81 @@ pre code {
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
+}
+
+[data-codex-dashboard-annotation-hover],
+[data-codex-dashboard-annotation-hover] * {
+  cursor: var(--codex-dashboard-review-cursor, crosshair) !important;
+}
+
+@supports not (top: anchor(top)) {
+  [data-codex-dashboard-annotation-hover] {
+    outline: 2px dashed var(--blue) !important;
+    outline-offset: -2px;
+  }
+}
+
+[data-codex-dashboard-review-overlay]:popover-open,
+[data-codex-dashboard-note-marker] {
+  all: initial;
+}
+
+[data-dashboard-inspection=&quot;available&quot;]:not(:focus-visible) {
+  outline: none;
+}
+
+[data-dashboard-inspection=&quot;current&quot;],
+[data-codex-dashboard-review-overlay]:popover-open {
+  outline: 2px solid var(--blue);
+  outline-offset: min(
+    3px,
+    calc(var(--dashboard-gap, 16px) / 4),
+    calc(var(--visualize-paint-gutter, 5px) - 2px)
+  );
+}
+
+[data-codex-dashboard-review-overlay]:popover-open {
+  position: fixed;
+  position-anchor: auto;
+  left: anchor(left);
+  top: anchor(top);
+  width: anchor-size(width);
+  height: anchor-size(height);
+  position-visibility: anchors-visible;
+  pointer-events: none;
+  /* Annotation targets range from individual table cells to whole blocks. */
+  border-radius: min(var(--radius-2xl), 20%);
+  outline-style: dashed;
+}
+
+[data-codex-dashboard-note-marker] {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 3px;
+  background: var(--color-background-info-solid, var(--blue));
+  box-shadow:
+    0 0 0 1px white,
+    0 4px 8px -2px rgb(0 0 0 / 16%);
+}
+
+[data-codex-dashboard-note-marker]:enabled {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+[data-codex-dashboard-note-marker]:enabled:is(:hover, :focus-visible) {
+  scale: 1.08;
+  transform-origin: bottom left;
+}
+
+[data-dashboard-direct-editing]
+  &gt; :is(experimental-dash-block, dash-block)::part(header) {
+  touch-action: auto;
+  user-select: auto;
 }
 
 .tooltip {
@@ -1522,6 +1607,25 @@ svg.lucide {
   color: var(--destructive);
 }
 
+html:where([data-visualize-live]) &gt; body {
+  line-height: var(--font-line-height-base);
+}
+
+:where(html[data-visualize-live]) table,
+:where(html[data-visualize-live]) .table {
+  font: inherit;
+}
+
+:where(html[data-visualize-live]) small,
+:where(html[data-visualize-live]) .text-small {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+:where(html[data-visualize-live]) .table thead :is(th, td) {
+  line-height: inherit;
+}
+
 html&gt;body{padding:0}&lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -1899,13 +2003,9 @@ html&gt;body{padding:0}&lt;/style&gt;
     &lt;!-- toolbar --&gt;
     &lt;div style=&quot;display:flex;gap:10px;padding:14px 20px;align-items:center;flex-wrap:wrap;&quot;&gt;
       &lt;div style=&quot;flex:1;min-width:220px;position:relative;&quot;&gt;
-        &lt;input id=&quot;tpl-search&quot; type=&quot;text&quot; placeholder=&quot;搜索模板名称（支持拼音简称）&quot; style=&quot;width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #dcdfe6;border-radius:6px;font-size:13px;outline:none;&quot;&gt;
+        &lt;input id=&quot;tpl-search&quot; type=&quot;text&quot; placeholder=&quot;请输入模板名称&quot; style=&quot;width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #dcdfe6;border-radius:6px;font-size:13px;outline:none;&quot;&gt;
       &lt;/div&gt;
-      &lt;div style=&quot;display:flex;background:#f0f2f5;border-radius:6px;padding:2px;&quot;&gt;
-        &lt;button class=&quot;scope-btn&quot; data-scope=&quot;fav&quot; style=&quot;border:none;background:transparent;color:#606266;padding:6px 14px;border-radius:5px;font-size:13px;cursor:pointer;&quot;&gt;我的常用&lt;/button&gt;
-        &lt;button class=&quot;scope-btn&quot; data-scope=&quot;dept&quot; style=&quot;border:none;background:transparent;color:#606266;padding:6px 14px;font-size:13px;cursor:pointer;&quot;&gt;本部门&lt;/button&gt;
-        &lt;button class=&quot;scope-btn&quot; data-scope=&quot;all&quot; style=&quot;border:none;background:#1a7af8;color:#fff;border-radius:5px;padding:6px 14px;font-size:13px;cursor:pointer;&quot;&gt;全部&lt;/button&gt;
-      &lt;/div&gt;
+
       &lt;label style=&quot;font-size:13px;color:#606266;display:flex;align-items:center;gap:4px;&quot;&gt;
         &lt;input type=&quot;checkbox&quot; checked style=&quot;accent-color:#1a7af8;&quot;&gt; 显示V3模板
       &lt;/label&gt;
@@ -1914,7 +2014,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     &lt;div id=&quot;tpl-list&quot; style=&quot;max-height:420px;overflow:auto;border-top:1px solid #eef1f6;&quot;&gt;&lt;/div&gt;
     &lt;!-- footer --&gt;
     &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid #e5e9ef;&quot;&gt;
-      &lt;div style=&quot;font-size:12px;color:#909399;&quot;&gt;⭐ 点击星标置顶 · 上次使用：&lt;span style=&quot;color:#1a7af8;&quot;&gt;海运托书-海创&lt;/span&gt;&lt;/div&gt;
+      &lt;div style=&quot;font-size:12px;color:#909399;&quot;&gt;⭐ 点击星标即可置顶常用模板&lt;/div&gt;
       &lt;div style=&quot;display:flex;gap:10px;&quot;&gt;
         &lt;button style=&quot;border:1px solid #dcdfe6;background:#fff;color:#606266;padding:8px 18px;border-radius:6px;font-size:13px;cursor:pointer;&quot;&gt;复 制&lt;/button&gt;
         &lt;button style=&quot;border:none;background:#1a7af8;color:#fff;padding:8px 22px;border-radius:6px;font-size:13px;cursor:pointer;&quot;&gt;确 定&lt;/button&gt;
@@ -1939,25 +2039,22 @@ html&gt;body{padding:0}&lt;/style&gt;
     {name:&#x27;海运托书-MBL-海创&#x27;,type:&#x27;V3&#x27;,dept:&#x27;客服三部&#x27;}
   ];
   var pinned=[&#x27;海运托书-海创&#x27;,&#x27;海运托书-运联&#x27;];
-  var scope=&#x27;all&#x27;, q=&#x27;&#x27;;
+  var q=&#x27;&#x27;;
   var root=document.getElementById(&#x27;tpl-mockup&#x27;);
   var list=document.getElementById(&#x27;tpl-list&#x27;);
 
   function rowHTML(t,isPin,idx){
     var badge=t.last?&#x27;&lt;span style=&quot;background:#e8f3ff;color:#1a7af8;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:8px;&quot;&gt;上次使用&lt;/span&gt;&#x27;:&#x27;&#x27;;
-    var dept=&#x27;&lt;span style=&quot;font-size:12px;color:#909399;margin-left:12px;&quot;&gt;&#x27;+t.dept+&#x27;&lt;/span&gt;&#x27;;
     var star=isPin?&#x27;⭐&#x27;:&#x27;☆&#x27;;
     return &#x27;&lt;div class=&quot;tpl-row&quot; data-name=&quot;&#x27;+t.name+&#x27;&quot; style=&quot;display:flex;align-items:center;padding:11px 20px;border-bottom:1px solid #f2f4f8;cursor:pointer;&#x27;+(isPin?&#x27;background:#f7faff;&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;
       +&#x27;&lt;span class=&quot;pin&quot; data-name=&quot;&#x27;+t.name+&#x27;&quot; title=&quot;置顶/取消&quot; style=&quot;cursor:pointer;font-size:16px;width:26px;&quot;&gt;&#x27;+star+&#x27;&lt;/span&gt;&#x27;
-      +&#x27;&lt;span style=&quot;font-size:13px;color:#303133;flex:1;&quot;&gt;&#x27;+t.name+badge+dept+&#x27;&lt;/span&gt;&#x27;
+      +&#x27;&lt;span style=&quot;font-size:13px;color:#303133;flex:1;&quot;&gt;&#x27;+t.name+badge+&#x27;&lt;/span&gt;&#x27;
       +&#x27;&lt;span style=&quot;font-size:12px;color:#909399;&quot;&gt;&#x27;+t.type+&#x27;&lt;/span&gt;&#x27;
       +&#x27;&lt;/div&gt;&#x27;;
   }
 
   function render(){
     var src=templates.slice();
-    if(scope===&#x27;fav&#x27;) src=src.filter(function(t){return pinned.indexOf(t.name)&gt;=0;});
-    if(scope===&#x27;dept&#x27;) src=src.filter(function(t){return t.dept===&#x27;客服三部&#x27;||t.dept===&#x27;操作部&#x27;;});
     if(q) src=src.filter(function(t){return t.name.toLowerCase().indexOf(q)&gt;=0;});
     var pins=src.filter(function(t){return pinned.indexOf(t.name)&gt;=0;});
     var rest=src.filter(function(t){return pinned.indexOf(t.name)&lt;0;});
@@ -1980,18 +2077,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       el.addEventListener(&#x27;mouseleave&#x27;,function(){el.style.background=el.querySelector(&#x27;.pin&#x27;).textContent===&#x27;⭐&#x27;?&#x27;#f7faff&#x27;:&#x27;&#x27;;});
     });
   }
-  root.querySelectorAll(&#x27;.scope-btn&#x27;).forEach(function(b){
-    b.addEventListener(&#x27;click&#x27;,function(){
-      scope=b.getAttribute(&#x27;data-scope&#x27;);
-      root.querySelectorAll(&#x27;.scope-btn&#x27;).forEach(function(x){
-        var on=x.getAttribute(&#x27;data-scope&#x27;)===scope;
-        x.style.background=on?&#x27;#1a7af8&#x27;:&#x27;transparent&#x27;;
-        x.style.color=on?&#x27;#fff&#x27;:&#x27;#606266&#x27;;
-        x.style.borderRadius=&#x27;5px&#x27;;
-      });
-      render();
-    });
-  });
+
   document.getElementById(&#x27;tpl-search&#x27;).addEventListener(&#x27;input&#x27;,function(){q=this.value.trim().toLowerCase();render();});
   render();
 })();
